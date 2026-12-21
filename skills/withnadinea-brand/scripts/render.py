@@ -189,6 +189,16 @@ def L_cover(s, t, z, lang):
     k = s.get("kicker") or (ZONE_LABEL[z][0], ZONE_LABEL[z][1])
     k_en, k_ar = (k if isinstance(k, (list, tuple)) else (k, ""))
     fs = size_for(title, [(18, 132), (30, 116), (44, 98), (70, 84), (999, 72)])
+    if s.get("center"):
+        ttl = hl(title, s.get('hl_title'), t['hl']).replace("\n", "<br>")
+        sb = hl(sub, s.get('hl'), t['hl']).replace("\n", "<br>")
+        kk = kicker(k_en, k_ar, t['acc'], lang).replace("text-align:left", "text-align:center").replace("text-align:right", "text-align:center")
+        return (arch_cluster(z, t["acc"]) +
+            f"<div style='position:absolute;top:0;bottom:0;right:80px;left:80px;display:flex;flex-direction:column;justify-content:center;align-items:center;direction:{d(lang)};text-align:center;color:{t['fg']}'>"
+            f"{kk}"
+            f"<div class='disp {'' if lang=='ar' else 'en'}' style='font-size:{fs}px;line-height:1.08'>{ttl}</div>"
+            f"<div class='body {'' if lang=='ar' else 'en'}' style='font-size:{size_for(sub,[(60,40),(120,36),(999,32)])}px;margin-top:34px;opacity:.88'>{sb}</div>"
+            f"</div>")
     return (arch_cluster(z, t["acc"]) +
             f"<div style='position:absolute;top:230px;right:80px;left:80px;direction:{d(lang)};text-align:{al(lang)};color:{t['fg']}'>"
             f"{kicker(k_en, k_ar, t['acc'], lang)}"
@@ -252,6 +262,8 @@ def L_steps(s, t, z, lang):
         f"font-family:Lalezar;font-size:40px;display:flex;align-items:center;justify-content:center;{'margin-left:26px' if lang=='ar' else 'margin-right:26px'}'>{start+i}</div>"
         f"<div class='body {'' if lang=='ar' else 'en'}' style='font-size:{fs}px;padding-top:6px;direction:{d(lang)};text-align:{al(lang)};flex:1'>{esc(it)}</div></div>"
         for i, it in enumerate(items))
+    if not title:
+        return (f"<div style='position:absolute;top:0;bottom:0;right:80px;left:80px;display:flex;flex-direction:column;justify-content:center;color:{t['fg']}'>" + rows + "</div>")
     return (f"<div style='position:absolute;top:200px;right:80px;left:80px;color:{t['fg']}'>"
             + (f"<div class='disp {'' if lang=='ar' else 'en'}' style='font-size:{size_for(title,[(20,96),(36,80),(999,66)])}px;direction:{d(lang)};text-align:{al(lang)};margin-bottom:50px'>{esc(title)}</div>" if title else "")
             + rows + "</div>")
@@ -340,7 +352,7 @@ def slide_html(s, i, n, zone, lang, single=False):
     grain = (ASSETS / f"grain_{t['grain']}.png").as_uri()
     return (f"<div class='slide' style='width:{W}px;height:{H}px;background:{t['bg']}'>"
             f"{body}<div class='grain' style='background-image:url(\"{grain}\");opacity:{.55 if t['grain']=='dark' else .35}'></div>"
-            f"{chrome(t, i, n, show_counter=not single, mark_pos=MARK_POS[layout])}</div>")
+            f"{chrome(t, i, n, show_counter=not single, mark_pos=s.get('mark', MARK_POS[layout]))}</div>")
 
 # ------------------------------------------------------------------ vertical formats (reel cover / story / highlight)
 def reel_cover_html(s, zone):
